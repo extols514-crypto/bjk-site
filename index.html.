@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Beşiktaş Takip – Haberler, Maçlar, İstatistikler</title>
+  <meta name="description" content="Beşiktaş haberleri, transferler, maçlar, canlı skor, goller, asistler, kadro, fikstür ve tarihçe." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0a0a0a; --card:#121212; --text:#eaeaea; --muted:#b5b5b5;
+      --accent:#ffffff; --link:#cfcfcf;
+    }
+    *{box-sizing:border-box}
+    body{margin:0; font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif; background:var(--bg); color:var(--text)}
+    header{position:sticky; top:0; background:rgba(10,10,10,.85); backdrop-filter:blur(6px); border-bottom:1px solid #1e1e1e; z-index:10}
+    nav{max-width:1100px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; padding:12px 16px}
+    nav .brand{font-weight:700; letter-spacing:.2px}
+    nav a{color:var(--link); text-decoration:none; margin:0 8px; font-weight:600}
+    main{max-width:1100px; margin:24px auto; padding:0 16px; display:grid; grid-template-columns:1fr; gap:16px}
+    @media(min-width:900px){ main{grid-template-columns:2fr 1fr} }
+    section{background:var(--card); border:1px solid #1e1e1e; border-radius:14px; padding:16px}
+    h2{margin:0 0 12px; font-size:1.2rem}
+    .list{display:flex; flex-direction:column; gap:12px}
+    .item{display:grid; grid-template-columns:1fr auto; gap:8px; padding:10px 12px; border:1px solid #222; border-radius:10px}
+    .item h3{margin:0; font-size:1rem}
+    .item p{margin:4px 0 0; color:var(--muted); font-size:.95rem}
+    .badge{font-size:.8rem; color:#111; background:#eaeaea; border-radius:999px; padding:4px 10px; align-self:start}
+    .grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+    .table{width:100%; border-collapse:collapse; font-size:.95rem}
+    .table th,.table td{border-bottom:1px solid #222; padding:8px}
+    footer{max-width:1100px; margin:12px auto 40px; padding:0 16px; color:var(--muted); font-size:.9rem}
+    .muted{color:var(--muted)}
+    .live{color:#fff; background:#d11; padding:4px 8px; border-radius:8px; font-weight:700; font-size:.8rem}
+    .sub{font-size:.92rem; color:var(--muted)}
+    .link{color:#eaeaea; text-decoration:underline}
+  </style>
+</head>
+<body>
+  <header>
+    <nav>
+      <div class="brand">BJK Takip</div>
+      <div>
+        <a href="#haberler">Haberler</a>
+        <a href="#transferler">Transfer</a>
+        <a href="#maclar">Maçlar</a>
+        <a href="#istatistik">Goller/Asistler</a>
+        <a href="#kadro">Kadro</a>
+        <a href="#fikstur">Fikstür</a>
+        <a href="#tarihce">Tarihçe</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section id="haberler">
+      <h2>Haberler</h2>
+      <div id="newsList" class="list"></div>
+      <p class="sub">Kaynak için linkler haber kartlarında.</p>
+    </section>
+
+    <section id="transferler">
+      <h2>Transferler</h2>
+      <div id="transferList" class="list"></div>
+    </section>
+
+    <section id="maclar">
+      <h2>Maçlar ve canlı skor</h2>
+      <div id="liveBanner" class="live" style="display:none;">CANLI</div>
+      <div id="matchList" class="list"></div>
+      <p class="sub">Canlı maç olduğunda yukarıda CANLI görünür.</p>
+    </section>
+
+    <section id="istatistik">
+      <h2>Goller ve asistler</h2>
+      <table class="table" id="statsTable">
+        <thead>
+          <tr><th>Oyuncu</th><th>Goller</th><th>Asistler</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="kadro">
+      <h2>Kadro</h2>
+      <div id="squad" class="grid2"></div>
+    </section>
+
+    <section id="fikstur">
+      <h2>Fikstür ve puan durumu</h2>
+      <div id="fixtureList" class="list"></div>
+    </section>
+
+    <section id="tarihce">
+      <h2>Beşiktaş tarihçesi</h2>
+      <p>Beşiktaş Jimnastik Kulübü, siyah-beyaz renkleri ve kartal sembolüyle Türkiye’nin en köklü kulüplerindendir. Bu bölümde kuruluş, şampiyonluklar, efsaneler ve dönüm noktaları özetlenir.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>© BJK Takip – Son güncelleme: <span id="lastUpdated"></span></p>
+  </footer>
+
+  <script>
+    // — İçerikleri buradan düzenle (kolay kısım) —
+    const state = {
+      lastUpdated: new Date().toLocaleString('tr-TR'),
+      news: [
+        { title: "Son dakika Beşiktaş haberleri", source: "Kaynak A", url: "https://ornek.com/bjk-haber", tag: "Haber" },
+        { title: "Transfer dedikoduları ve resmi açıklamalar", source: "Kaynak B", url: "https://ornek.com/bjk-transfer", tag: "Transfer" }
+      ],
+      transfers: [
+        { player: "Örnek Oyuncu", type: "Giriş", fee: "Bedelsiz", note: "Resmi açıklandı" },
+        { player: "Örnek Oyuncu 2", type: "Çıkış", fee: "Kiralık", note: "Sezon sonuna kadar" }
+      ],
+      matches: [
+        { opponent: "Antalyaspor", date: "2025-11-02", comp: "Süper Lig", score: "1–3", status: "Bitti" },
+        { opponent: "Samsunspor", date: "2025-11-23 18:00", comp: "Süper Lig", score: "-", status: "Yaklaşan" },
+        { opponent: "Gaziantep FK", date: "2025-12-08 19:00", comp: "Süper Lig", score: "-", status: "Yaklaşan" },
+        // Canlı örnek: status: "Canlı" yaparsan üstte CANLI görünür
+        // { opponent: "Trabzonspor", date: "2025-12-14 19:00", comp: "Süper Lig", score: "0–0 (23')", status: "Canlı" }
+      ],
+      stats: [
+        { name: "Forvet A", goals: 6, assists: 2 },
+        { name: "Orta Saha B", goals: 2, assists: 5 },
+        { name: "Kanat C", goals: 4, assists: 3 }
+      ],
+      squad: [
+        { name: "Kaleci X", pos: "Kaleci" },
+        { name: "Defans Y", pos: "Stoper" },
+        { name: "Bek Z", pos: "Sağ bek" },
+        { name: "Orta Saha B", pos: "8 numara" },
+        { name: "Kanat C", pos: "Sol kanat" },
+        { name: "Forvet A", pos: "Santrfor" }
+      ],
+      fixture: [
+        { round: "12. Hafta", match: "Beşiktaş – Samsunspor", date: "2025-11-23 18:00" },
+        { round: "13. Hafta", match: "Beşiktaş – Gaziantep FK", date: "2025-12-08 19:00" },
+        { round: "14. Hafta", match: "Trabzonspor – Beşiktaş", date: "2025-12-14 19:00" }
+      ]
+    };
+
+    // — Ekrana bas —
+    function renderNews(){
+      const el = document.getElementById('newsList');
+      el.innerHTML = state.news.map(n => `
+        <div class="item">
+          <div>
+            <h3>${n.title}</h3>
+            <p class="muted">Kaynak: ${n.source}</p>
+          </div>
+          <a class="badge" href="${n.url}" target="_blank" rel="noopener noreferrer">${n.tag}</a>
+        </div>
+      `).join('');
+    }
+    function renderTransfers(){
+      const el = document.getElementById('transferList');
+      el.innerHTML = state.transfers.map(t => `
+        <div class="item">
+          <div>
+            <h3>${t.player} — ${t.type}</h3>
+            <p class="muted">Detay: ${t.fee} · ${t.note}</p>
+          </div>
+          <span class="badge">Transfer</span>
+        </div>
+      `).join('');
+    }
+    function renderMatches(){
+      const el = document.getElementById('matchList');
+      const live = state.matches.some(m => m.status === "Canlı");
+      document.getElementById('liveBanner').style.display = live ? 'inline-block' : 'none';
+      el.innerHTML = state.matches.map(m => `
+        <div class="item">
+          <div>
+            <h3>${m.comp}: Beşiktaş vs ${m.opponent}</h3>
+            <p class="muted">${m.date} · Durum: ${m.status}</p>
+          </div>
+          <span class="badge">${m.score}</span>
+        </div>
+      `).join('');
+    }
+    function renderStats(){
+      const body = document.querySelector('#statsTable tbody');
+      body.innerHTML = state.stats.map(s => `
+        <tr><td>${s.name}</td><td>${s.goals}</td><td>${s.assists}</td></tr>
+      `).join('');
+    }
+    function renderSquad(){
+      const el = document.getElementById('squad');
+      el.innerHTML = state.squad.map(p => `
+        <div class="item">
+          <div>
+            <h3>${p.name}</h3>
+            <p class="muted">${p.pos}</p>
+          </div>
+          <span class="badge">Kadro</span>
+        </div>
+      `).join('');
+    }
+    function renderFixture(){
+      const el = document.getElementById('fixtureList');
+      el.innerHTML = state.fixture.map(f => `
+        <div class="item">
+          <div>
+            <h3>${f.round}</h3>
+            <p class="muted">${f.match}</p>
+          </div>
+          <span class="badge">${f.date}</span>
+        </div>
+      `).join('');
+    }
+
+    // — Çalıştır —
+    renderNews(); renderTransfers(); renderMatches(); renderStats(); renderSquad(); renderFixture();
+    document.getElementById('lastUpdated').textContent = state.lastUpdated;
+
+    // — İleri seviye (isteğe bağlı): harici JSON’dan veri çekmek için (aynı klasöre data/bjk.json koyarsan) —
+    // fetch('./data/bjk.json').then(r=>r.json()).then(json=>{
+    //   Object.assign(state, json);
+    //   renderNews(); renderTransfers(); renderMatches(); renderStats(); renderSquad(); renderFixture();
+    //   document.getElementById('lastUpdated').textContent = new Date().toLocaleString('tr-TR');
+    // });
+  </script>
+</body>
+</html>
